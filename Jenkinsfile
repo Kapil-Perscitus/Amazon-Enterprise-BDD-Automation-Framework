@@ -1,25 +1,33 @@
 pipeline {
+
     agent any
+
+    environment {
+        PATH = "/opt/homebrew/bin:${env.PATH}"
+    }
+
     stages {
-        stage('Checkout') {
-            steps {
-                git branch: 'main', url: 'https://github.com/Kapil-Perscitus/Amazon-Enterprise-BDD-Automation-Framework.git'
-            }
-        }
+
         stage('Build') {
             steps {
+                echo 'Building the project...'
                 sh 'mvn clean compile'
             }
         }
+
         stage('Test') {
             steps {
+                echo 'Running tests...'
                 sh 'mvn test'
             }
         }
+
         stage('Reports') {
             steps {
+                echo 'Publishing Cucumber report...'
+
                 publishHTML([
-                    allowMissing: false,
+                    allowMissing: true,
                     alwaysLinkToLastBuild: true,
                     keepAll: true,
                     reportDir: 'target',
@@ -27,6 +35,16 @@ pipeline {
                     reportName: 'Cucumber Report'
                 ])
             }
+        }
+    }
+
+    post {
+        success {
+            echo 'Pipeline completed successfully!'
+        }
+
+        failure {
+            echo 'Pipeline failed. Check the console output.'
         }
     }
 }
